@@ -1,0 +1,9 @@
+/* The dashboard demo in the lab's colours: only its tokens change. */
+@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800}
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{color-scheme:light;
+--surface-0:#f6f4fb;--surface-1:#fff;--ink-1:#1f1410;--ink-2:#5d514c;--ink-3:#756964;--rule:#e3deea;--accent:#2b4ff0;--glow:#b5179e;
+--seq-lo:#e6eaff;--seq-hi:#2b4ff0;--zone-lo:#ddd9ea;--zone-hi:#4a4470;--shade:rgba(43,79,240,.07);
+--course-1:#2b4ff0;--course-2:#f4511e;--course-3:#b5179e;--course-4:#e58a3c;--course-5:#7a4ff0;--course-6:#2a9bd0}
+body,button,select,input{font-family:Manrope,system-ui,sans-serif!important}
+.network.night-stage{background:radial-gradient(ellipse 70% 60% at 50% 48%,#1b2568 0%,#0c1240 72%),#0c1240}
+#theme{display:none}

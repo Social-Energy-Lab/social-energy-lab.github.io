@@ -1,0 +1,58 @@
+name: pages
+
+# A new data release or a change in social-energy-education does not start this: run it by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: site
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: Social-Energy-Lab/social-energy-education
+          path: education
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Fetch the academy's public data, if it is released
+        id: data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: Social-Energy-Lab/social-energy-education
+          TAG: site-data-dsa-2026
+        run: |
+          # Only a 404 means "no release" (a synthetic build). Any other failure stops the job.
+          if out=$(gh api "repos/$REPO/releases/tags/$TAG" 2>&1); then
+            gh release download "$TAG" -R "$REPO" -p site-data.zip -D "$RUNNER_TEMP"
+            mkdir "$RUNNER_TEMP/data"
+            unzip -q "$RUNNER_TEMP/site-data.zip" -d "$RUNNER_TEMP/data"
+            test -f "$RUNNER_TEMP/data/meta.json"
+            echo "args=--data $RUNNER_TEMP/data" >> "$GITHUB_OUTPUT"
+          elif echo "$out" | grep -q "HTTP 404"; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+          else
+            echo "$out" >&2
+            exit 1
+          fi
+      - run: uv run --locked --project education python site/build.py --out "$RUNNER_TEMP/site" ${{ steps.data.outputs.args }}
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
